@@ -49,6 +49,7 @@ a {
 
 .site-nav {
   display: flex;
+  align-items: center;
   gap: 1.5rem;
   padding-block: 1rem;
   font-weight: 700;
@@ -56,6 +57,22 @@ a {
 
 .site-nav a {
   text-decoration: none;
+}
+
+.nav-session {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.link-button {
+  min-height: auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
 }
 
 .page-container {
@@ -101,6 +118,43 @@ button {
   font: inherit;
 }
 
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.secondary-button {
+  border-color: #4b5563;
+  background: #4b5563;
+}
+
+.login-section {
+  max-width: 440px;
+}
+
+.login-form {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.login-form button {
+  margin-top: 0.5rem;
+}
+
+.form-error {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.moderation-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 button {
   border-color: var(--primary);
   background: var(--primary);
@@ -143,5 +197,15 @@ td {
 @media (max-width: 760px) {
   .filter-form {
     grid-template-columns: 1fr;
+  }
+
+  .site-nav,
+  .nav-session {
+    flex-wrap: wrap;
+  }
+
+  .nav-session {
+    width: 100%;
+    margin-left: 0;
   }
 }

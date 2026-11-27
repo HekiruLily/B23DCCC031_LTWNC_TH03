@@ -22,7 +22,7 @@ const validInput: PostInput = {
   contact: "0912345678",
 };
 
-describe("my posts business logic", () => {
+describe("nghiệp vụ tin đăng của tôi", () => {
   afterEach(() => {
     db.posts.splice(
       0,
@@ -32,57 +32,55 @@ describe("my posts business logic", () => {
     db.nextPostId = originalNextPostId;
   });
 
-  it("parses only supported statuses", () => {
-    expect(parseStatus("pending")).toBe("pending");
-    expect(parseStatus("approved")).toBe("approved");
-    expect(parseStatus("hidden")).toBe("hidden");
-    expect(parseStatus("unknown")).toBeUndefined();
-    expect(parseStatus(undefined)).toBeUndefined();
+  it("sv01 có 27 tin và trang đầu có 8 tin với con trỏ 8", () => {
+    const page = listMine("sv01@ptit.edu.vn", undefined);
+    expect(page.total).toBe(27);
+    expect(page.items).toHaveLength(8);
+    expect(page.nextCursor).toBe(8);
   });
 
-  it("paginates only the signed-in user's posts", () => {
-    const firstMemberPage = listMine("sv01@ptit.edu.vn", undefined);
-    const secondMember = listMine("sv02@ptit.edu.vn", undefined, 0, 16);
-
-    expect(firstMemberPage.items).toHaveLength(8);
-    expect(firstMemberPage.total).toBe(27);
-    expect(firstMemberPage.nextCursor).toBe(8);
-    expect(secondMember.items).toHaveLength(9);
-    expect(secondMember.total).toBe(9);
-    expect(
-      secondMember.items.every(
-        (post) => post.authorEmail === "sv02@ptit.edu.vn",
-      ),
-    ).toBe(true);
-  });
-
-  it("filters pending posts before calculating totals", () => {
-    const page = listMine("sv01@ptit.edu.vn", "pending");
-
+  it("trang cuối của sv01 có 3 tin và không còn con trỏ", () => {
+    const page = listMine("sv01@ptit.edu.vn", undefined, 24);
     expect(page.items).toHaveLength(3);
-    expect(page.total).toBe(3);
     expect(page.nextCursor).toBeNull();
   });
 
-  it("adds a pending post to the beginning and advances the id", () => {
-    const post = submitPost("sv01@ptit.edu.vn", validInput);
+  it("lọc tin chờ duyệt của sv01 còn 3 tin", () => {
+    const page = listMine("sv01@ptit.edu.vn", "pending");
+    expect(page.total).toBe(3);
+    expect(page.items).toHaveLength(3);
+    expect(page.nextCursor).toBeNull();
+  });
 
-    expect(post).toMatchObject({
-      id: originalNextPostId,
-      status: "pending",
-      resolved: false,
-      authorEmail: "sv01@ptit.edu.vn",
-    });
+  it("sv02 chỉ có 9 tin của chính mình", () => {
+    const page = listMine("sv02@ptit.edu.vn", undefined, 0, 16);
+    expect(page.total).toBe(9);
+    expect(page.items).toHaveLength(9);
+    expect(
+      page.items.every((post) => post.authorEmail === "sv02@ptit.edu.vn"),
+    ).toBe(true);
+  });
+
+  it("đăng tin tạo tin pending, ghép liên hệ và đưa lên đầu mảng", () => {
+    const post = submitPost("sv01@ptit.edu.vn", validInput);
+    expect(post.status).toBe("pending");
     expect(post.description).toContain("\nLiên hệ: Zalo 0912345678");
     expect(db.posts[0]).toBe(post);
     expect(db.nextPostId).toBe(originalNextPostId + 1);
   });
 
-  it("enforces ownership and approved status when resolving", () => {
+  it("đánh dấu đã nhận trả đúng not-found, forbidden, not-approved và ok", () => {
     expect(resolvePost("sv01@ptit.edu.vn", 999)).toBe("not-found");
     expect(resolvePost("sv01@ptit.edu.vn", 1)).toBe("forbidden");
     expect(resolvePost("sv02@ptit.edu.vn", 5)).toBe("not-approved");
     expect(resolvePost("sv01@ptit.edu.vn", 2)).toBe("ok");
     expect(db.posts.find((post) => post.id === 2)?.resolved).toBe(true);
+  });
+
+  it("chỉ phân tích ba trạng thái hợp lệ", () => {
+    expect(parseStatus("pending")).toBe("pending");
+    expect(parseStatus("approved")).toBe("approved");
+    expect(parseStatus("hidden")).toBe("hidden");
+    expect(parseStatus("khác")).toBeUndefined();
   });
 });

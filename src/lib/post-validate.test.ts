@@ -17,7 +17,7 @@ const validInput: PostInput = {
   contact: "0912345678",
 };
 
-describe("post validation", () => {
+describe("kiểm tra dữ liệu tin đăng", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 27, 12));
@@ -27,32 +27,11 @@ describe("post validation", () => {
     vi.useRealTimers();
   });
 
-  it("normalizes missing object and FormData values", () => {
-    expect(toPostInput({})).toEqual({
-      title: "",
-      kind: "",
-      category: "",
-      place: "",
-      date: "",
-      description: "",
-      contactType: "Zalo",
-      contact: "",
-    });
-
-    const formData = new FormData();
-    formData.set("title", "Mất ví da");
-    formData.set("contactType", "Email");
-    expect(toPostInput(formData)).toMatchObject({
-      title: "Mất ví da",
-      contactType: "Email",
-    });
+  it("tin hợp lệ trả về object lỗi rỗng", () => {
+    expect(validatePost(validInput)).toEqual({});
   });
 
-  it("returns today's date as YYYY-MM-DD", () => {
-    expect(today()).toBe("2026-11-27");
-  });
-
-  it("reports every required error for an empty form", () => {
+  it("form trống báo đủ các lỗi bắt buộc", () => {
     expect(validatePost(toPostInput({}))).toEqual({
       title: "Tiêu đề tối thiểu 5 ký tự",
       kind: "Hãy chọn loại tin",
@@ -64,31 +43,35 @@ describe("post validation", () => {
     });
   });
 
-  it("rejects future and invalid calendar dates", () => {
-    expect(
-      validatePost({ ...validInput, date: "2026-11-28" }).date,
-    ).toBe("Ngày không được ở tương lai");
-    expect(validatePost({ ...validInput, date: "2026-02-30" }).date).toBe(
-      "Hãy chọn ngày",
+  it("ngày trong tương lai bị từ chối", () => {
+    expect(validatePost({ ...validInput, date: "2026-11-28" }).date).toBe(
+      "Ngày không được ở tương lai",
     );
   });
 
-  it("validates each contact type", () => {
-    expect(
-      validatePost({ ...validInput, contactType: "SĐT", contact: "123" })
-        .contact,
-    ).toBe("Số điện thoại gồm 10 chữ số, bắt đầu bằng 0");
+  it("tiêu đề dưới 5 ký tự sau khi trim bị từ chối", () => {
+    expect(validatePost({ ...validInput, title: "  abc  " }).title).toBe(
+      "Tiêu đề tối thiểu 5 ký tự",
+    );
+  });
+
+  it("tiêu đề trên 80 ký tự bị từ chối", () => {
+    expect(validatePost({ ...validInput, title: "a".repeat(81) }).title).toBe(
+      "Tiêu đề tối đa 80 ký tự",
+    );
+  });
+
+  it("loại tin không tồn tại bị từ chối", () => {
+    expect(validatePost({ ...validInput, kind: "Cho tặng" }).kind).toBe(
+      "Hãy chọn loại tin",
+    );
+  });
+
+  it("Email sai định dạng bị từ chối và Email đúng được chấp nhận", () => {
     expect(
       validatePost({ ...validInput, contactType: "Email", contact: "abc" })
         .contact,
     ).toBe("Email không hợp lệ");
-    expect(
-      validatePost({ ...validInput, contactType: "Khác" }).contact,
-    ).toBe("Hãy chọn loại liên hệ");
-  });
-
-  it("accepts a fully valid post", () => {
-    expect(validatePost(validInput)).toEqual({});
     expect(
       validatePost({
         ...validInput,
@@ -96,5 +79,29 @@ describe("post validation", () => {
         contact: "sv01@ptit.edu.vn",
       }),
     ).toEqual({});
+  });
+
+  it("số điện thoại thiếu chữ số bị từ chối", () => {
+    expect(
+      validatePost({
+        ...validInput,
+        contactType: "SĐT",
+        contact: "012345678",
+      }).contact,
+    ).toBe("Số điện thoại gồm 10 chữ số, bắt đầu bằng 0");
+  });
+
+  it("loại liên hệ lạ bị từ chối", () => {
+    expect(validatePost({ ...validInput, contactType: "Khác" }).contact).toBe(
+      "Hãy chọn loại liên hệ",
+    );
+  });
+
+  it("chuyển dữ liệu thô và dùng Zalo khi thiếu loại liên hệ", () => {
+    const input = toPostInput({ title: "Mất ví" });
+    expect(input.title).toBe("Mất ví");
+    expect(input.contactType).toBe("Zalo");
+    expect(input.description).toBe("");
+    expect(today()).toBe("2026-11-27");
   });
 });

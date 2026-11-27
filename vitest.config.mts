@@ -11,10 +11,15 @@ export default defineConfig({
     coverage: {
       include: [
         'src/lib/permissions.ts',
-        'src/lib/post-schema.ts',
+        'src/lib/post-validate.ts',
         'src/lib/format.ts',
         'src/components/PostForm.tsx',
       ],
+      reporter: ['text', 'html'],
+      thresholds: {
+        perFile: true,
+        lines: 70,
+      },
     },
   },
 });

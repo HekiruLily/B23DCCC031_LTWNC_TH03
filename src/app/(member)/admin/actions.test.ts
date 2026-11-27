@@ -11,7 +11,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mockRevalidatePath }));
 import { db } from "@/lib/db";
 import { moderatePost } from "./actions";
 
-describe("moderatePost", () => {
+describe("hành động kiểm duyệt tin", () => {
   const pendingPost = db.posts.find((post) => post.id === 5);
 
   beforeEach(() => {
@@ -27,7 +27,7 @@ describe("moderatePost", () => {
     }
   });
 
-  it("rejects callers without the moderation permission", async () => {
+  it("từ chối người gọi không có quyền kiểm duyệt", async () => {
     mockAuth.mockResolvedValue({
       user: {
         id: "u1",
@@ -44,7 +44,7 @@ describe("moderatePost", () => {
     expect(pendingPost?.status).toBe("pending");
   });
 
-  it("only updates a pending post and revalidates all affected pages", async () => {
+  it("chỉ cập nhật tin pending và làm mới mọi trang bị ảnh hưởng", async () => {
     mockAuth.mockResolvedValue({
       user: {
         id: "u3",
@@ -63,6 +63,7 @@ describe("moderatePost", () => {
       ["/posts"],
       ["/"],
       ["/posts/5"],
+      ["/sitemap.xml"],
     ]);
   });
 });

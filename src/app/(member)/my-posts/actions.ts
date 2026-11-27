@@ -31,7 +31,22 @@ export async function createPostAction(
     return { errors, values: input };
   }
 
-  submitPost(email, input);
+  const image = formData.get("image");
+  let imageUrl: string | undefined;
+  if (image instanceof File && image.size > 0) {
+    if (!image.type.startsWith("image/")) {
+      return {
+        errors: {},
+        values: input,
+        message: "Tệp đính kèm phải là hình ảnh",
+      };
+    }
+
+    const base64 = Buffer.from(await image.arrayBuffer()).toString("base64");
+    imageUrl = `data:${image.type};base64,${base64}`;
+  }
+
+  submitPost(email, input, imageUrl);
   revalidatePath("/my-posts");
   return {
     errors: {},
@@ -64,4 +79,5 @@ export async function resolvePostAction(id: number): Promise<void> {
   revalidatePath("/posts");
   revalidatePath("/");
   revalidatePath(`/posts/${id}`);
+  revalidatePath("/sitemap.xml");
 }

@@ -1,30 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { can, type Action } from "./permissions";
-import type { Role } from "@/types";
+import { can } from "./permissions";
 
-describe("permissions", () => {
-  const matrix: Array<{
-    role: Role | undefined;
-    allowed: Action[];
-  }> = [
-    { role: undefined, allowed: ["post:view"] },
-    {
-      role: "member",
-      allowed: ["post:view", "post:create", "post:resolve"],
-    },
-    { role: "admin", allowed: ["post:view", "post:moderate"] },
-  ];
+describe("ma trận phân quyền", () => {
+  it("khách chỉ được xem tin", () => {
+    expect(can(undefined, "post:view")).toBe(true);
+    expect(can(undefined, "post:create")).toBe(false);
+    expect(can(undefined, "post:resolve")).toBe(false);
+    expect(can(undefined, "post:moderate")).toBe(false);
+  });
 
-  const actions: Action[] = [
-    "post:view",
-    "post:create",
-    "post:resolve",
-    "post:moderate",
-  ];
+  it("thành viên được đăng và đánh dấu đã nhận nhưng không được kiểm duyệt", () => {
+    expect(can("member", "post:view")).toBe(true);
+    expect(can("member", "post:create")).toBe(true);
+    expect(can("member", "post:resolve")).toBe(true);
+    expect(can("member", "post:moderate")).toBe(false);
+  });
 
-  it.each(matrix)("applies the matrix for $role", ({ role, allowed }) => {
-    for (const action of actions) {
-      expect(can(role, action)).toBe(allowed.includes(action));
-    }
+  it("quản trị viên được kiểm duyệt nhưng không được đăng tin", () => {
+    expect(can("admin", "post:view")).toBe(true);
+    expect(can("admin", "post:create")).toBe(false);
+    expect(can("admin", "post:resolve")).toBe(false);
+    expect(can("admin", "post:moderate")).toBe(true);
   });
 });

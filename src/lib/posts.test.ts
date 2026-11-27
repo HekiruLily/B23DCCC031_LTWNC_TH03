@@ -13,7 +13,7 @@ async function finishQuery(filters?: PublicPostFilters): Promise<Post[]> {
   return result;
 }
 
-describe("public posts", () => {
+describe("danh sách tin công khai", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -22,7 +22,7 @@ describe("public posts", () => {
     vi.useRealTimers();
   });
 
-  it("only returns approved and unresolved posts after 600 ms", async () => {
+  it("chỉ trả tin approved chưa resolved sau 600 ms", async () => {
     let settled = false;
     const result = getPublicPosts().then((posts) => {
       settled = true;
@@ -40,7 +40,7 @@ describe("public posts", () => {
     ).toBe(true);
   });
 
-  it("filters the title case-insensitively and filters by kind", async () => {
+  it("lọc tiêu đề không phân biệt hoa thường và lọc theo loại", async () => {
     const cardPosts = await finishQuery({ q: "THẺ" });
     const lostPhonePosts = await finishQuery({
       q: "điện thoại",
@@ -51,7 +51,7 @@ describe("public posts", () => {
     expect(lostPhonePosts).toHaveLength(3);
   });
 
-  it("sorts a copied list without changing db.posts", async () => {
+  it("sắp xếp trên bản sao mà không thay đổi db.posts", async () => {
     const originalIds = db.posts.map((post) => post.id);
     const newest = await finishQuery({ sort: "date-desc" });
     const oldest = await finishQuery({ sort: "date-asc" });
@@ -61,7 +61,7 @@ describe("public posts", () => {
     expect(db.posts.map((post) => post.id)).toEqual(originalIds);
   });
 
-  it("does not expose pending, hidden, or unknown posts by id", async () => {
+  it("không lộ tin pending, hidden hoặc id không tồn tại", async () => {
     await expect(getPublicPostById(2)).resolves.toMatchObject({ id: 2 });
     await expect(getPublicPostById(5)).resolves.toBeUndefined();
     await expect(getPublicPostById(6)).resolves.toBeUndefined();

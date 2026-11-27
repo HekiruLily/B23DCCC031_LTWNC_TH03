@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { formatDate } from "@/lib/format";
 import { getPublicPostById, getPublicPosts } from "@/lib/posts";
@@ -86,6 +87,16 @@ export default async function PostDetailPage({ params }: PostPageProps) {
         }}
       />
       <h1>{post.title}</h1>
+      {post.imageUrl && (
+        <Image
+          src={post.imageUrl}
+          width={640}
+          height={480}
+          alt={`Ảnh đồ vật: ${post.title}`}
+          className="post-image"
+          unoptimized
+        />
+      )}
       <p>Loại tin: {post.kind}</p>
       <p>Danh mục: {post.category}</p>
       <p>Địa điểm: {post.place}</p>

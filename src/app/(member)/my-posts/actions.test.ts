@@ -37,7 +37,7 @@ const validFormData = (): FormData => {
   return formData;
 };
 
-describe("my-posts actions", () => {
+describe("các hành động tin đăng của tôi", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -51,7 +51,7 @@ describe("my-posts actions", () => {
     db.nextPostId = originalNextPostId;
   });
 
-  it("returns all validation errors and submitted values", async () => {
+  it("trả đủ lỗi kiểm tra và các giá trị đã nhập", async () => {
     mockAuth.mockResolvedValue(memberSession);
 
     const state = await createPostAction(
@@ -71,7 +71,7 @@ describe("my-posts actions", () => {
     expect(state.values.contactType).toBe("Zalo");
   });
 
-  it("preserves valid input when the caller cannot create posts", async () => {
+  it("giữ dữ liệu hợp lệ khi người gọi không có quyền đăng tin", async () => {
     mockAuth.mockResolvedValue({
       user: {
         id: "u3",
@@ -92,7 +92,7 @@ describe("my-posts actions", () => {
     expect(db.posts).toHaveLength(36);
   });
 
-  it("creates a pending post and clears the form", async () => {
+  it("tạo tin pending và xóa trắng form", async () => {
     mockAuth.mockResolvedValue(memberSession);
 
     const state = await createPostAction(
@@ -114,7 +114,22 @@ describe("my-posts actions", () => {
     expect(mockRevalidatePath).toHaveBeenCalledWith("/my-posts");
   });
 
-  it("resolves an owned approved post and revalidates public pages", async () => {
+  it("lưu ảnh đính kèm dạng data URL trong bộ nhớ", async () => {
+    mockAuth.mockResolvedValue(memberSession);
+    const formData = validFormData();
+    formData.set(
+      "image",
+      new File([new Uint8Array([137, 80, 78, 71])], "do-vat.png", {
+        type: "image/png",
+      }),
+    );
+
+    await createPostAction({ errors: {}, values: {} }, formData);
+
+    expect(db.posts[0]?.imageUrl).toMatch(/^data:image\/png;base64,/);
+  });
+
+  it("đánh dấu tin đã duyệt của chính mình và làm mới các trang công khai", async () => {
     mockAuth.mockResolvedValue(memberSession);
 
     await resolvePostAction(2);
@@ -125,10 +140,11 @@ describe("my-posts actions", () => {
       ["/posts"],
       ["/"],
       ["/posts/2"],
+      ["/sitemap.xml"],
     ]);
   });
 
-  it("rejects resolve requests without permission", async () => {
+  it("từ chối yêu cầu đánh dấu khi không có quyền", async () => {
     mockAuth.mockResolvedValue({
       user: {
         id: "u3",

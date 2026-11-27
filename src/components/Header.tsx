@@ -23,6 +23,12 @@ export default function Header() {
   return (
     <header className="site-header">
       <nav aria-label="Điều hướng chính" className="site-nav">
+        <Link href="/" className="site-brand" aria-label="PTIT Found">
+          <span className="brand-mark" aria-hidden="true">
+            PF
+          </span>
+          <span>PTIT Found</span>
+        </Link>
         <Link href="/">Trang chủ</Link>
         <Link href="/posts">Tin đăng</Link>
 

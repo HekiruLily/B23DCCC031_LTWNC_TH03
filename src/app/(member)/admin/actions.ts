@@ -35,4 +35,5 @@ export async function moderatePost(
   revalidatePath("/posts");
   revalidatePath("/");
   revalidatePath(`/posts/${id}`);
+  revalidatePath("/sitemap.xml");
 }

@@ -13,13 +13,13 @@ vi.mock("@/app/login/actions", () => ({ logout: vi.fn() }));
 
 import Header from "./Header";
 
-describe("Header", () => {
+describe("thanh điều hướng", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUsePathname.mockReturnValue("/");
   });
 
-  it("shows the login link to guests", () => {
+  it("hiện liên kết đăng nhập cho khách", () => {
     mockUseSession.mockReturnValue({
       data: null,
       status: "unauthenticated",
@@ -31,7 +31,7 @@ describe("Header", () => {
     expect(screen.getByRole("link", { name: "Đăng nhập" })).toBeInTheDocument();
   });
 
-  it("shows member navigation without the admin link", () => {
+  it("hiện menu thành viên nhưng không hiện liên kết quản trị", () => {
     mockUseSession.mockReturnValue({
       data: {
         user: { name: "Nguyễn Văn An", role: "member" },
@@ -50,7 +50,7 @@ describe("Header", () => {
     expect(screen.queryByRole("link", { name: "Quản trị" })).toBeNull();
   });
 
-  it("shows the moderation link to admins", () => {
+  it("hiện liên kết kiểm duyệt cho quản trị viên", () => {
     mockUseSession.mockReturnValue({
       data: {
         user: { name: "Quản trị Chợ", role: "admin" },
@@ -65,7 +65,7 @@ describe("Header", () => {
     expect(screen.getByRole("link", { name: "Quản trị" })).toBeInTheDocument();
   });
 
-  it("refreshes the session after a client-side navigation", async () => {
+  it("cập nhật phiên sau khi điều hướng phía client", async () => {
     mockUsePathname.mockReturnValue("/login");
     mockUseSession.mockReturnValue({
       data: null,

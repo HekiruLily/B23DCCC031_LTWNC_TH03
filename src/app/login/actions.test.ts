@@ -14,12 +14,12 @@ vi.mock("@/auth", () => ({
 
 import { login, logout } from "./actions";
 
-describe("login actions", () => {
+describe("các hành động đăng nhập", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("returns the expected message for invalid credentials", async () => {
+  it("trả thông báo đúng khi thông tin đăng nhập sai", async () => {
     mockSignIn.mockRejectedValue(new MockAuthError());
 
     await expect(login({}, new FormData())).resolves.toEqual({
@@ -27,14 +27,14 @@ describe("login actions", () => {
     });
   });
 
-  it("rethrows errors that are not AuthError instances", async () => {
+  it("ném lại lỗi không phải AuthError", async () => {
     const error = new Error("redirect");
     mockSignIn.mockRejectedValue(error);
 
     await expect(login({}, new FormData())).rejects.toBe(error);
   });
 
-  it("creates the session without redirecting before the provider updates", async () => {
+  it("tạo phiên nhưng chưa chuyển trang trước khi provider cập nhật", async () => {
     const formData = new FormData();
     formData.set("email", "sv01@ptit.edu.vn");
     formData.set("password", "sv123456");
@@ -52,7 +52,7 @@ describe("login actions", () => {
     });
   });
 
-  it("signs out and redirects to the home page", async () => {
+  it("đăng xuất và chuyển về trang chủ", async () => {
     mockSignOut.mockResolvedValue(undefined);
 
     await logout();

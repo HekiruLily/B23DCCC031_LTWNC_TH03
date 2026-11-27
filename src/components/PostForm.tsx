@@ -126,6 +126,9 @@ export default function PostForm({ action }: PostFormProps) {
         />
         {error("contact")}
 
+        <label htmlFor="post-image">Ảnh đồ vật</label>
+        <input id="post-image" name="image" type="file" accept="image/*" />
+
         <button type="submit" disabled={pending}>
           {pending ? "Đang gửi..." : "Đăng tin"}
         </button>

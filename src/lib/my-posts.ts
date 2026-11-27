@@ -42,7 +42,11 @@ export function listMine(
   };
 }
 
-export function submitPost(email: string, input: PostInput): Post {
+export function submitPost(
+  email: string,
+  input: PostInput,
+  imageUrl?: string,
+): Post {
   const post: Post = {
     id: db.nextPostId,
     title: input.title.trim(),
@@ -51,6 +55,7 @@ export function submitPost(email: string, input: PostInput): Post {
     place: input.place as Place,
     date: input.date,
     description: `${input.description.trim()}\nLiên hệ: ${input.contactType} ${input.contact.trim()}`,
+    imageUrl,
     authorEmail: email,
     status: "pending",
     resolved: false,

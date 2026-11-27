@@ -16,6 +16,7 @@ category: Category;
 place: Place;
 date: string; // YYYY-MM-DD, ngày mất hoặc ngày nhặt được
 description: string;
+imageUrl?: string;
 authorEmail: string;
 status: PostStatus;
 resolved: boolean; // đã trả lại / đã nhận lại

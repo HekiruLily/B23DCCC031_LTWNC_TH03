@@ -110,12 +110,17 @@ p + a,
 
 input,
 select,
+textarea,
 button {
   min-height: 2.5rem;
   border: 1px solid #9ca3af;
   border-radius: 0.35rem;
   padding: 0.5rem 0.65rem;
   font: inherit;
+}
+
+textarea {
+  resize: vertical;
 }
 
 button:disabled {
@@ -148,6 +153,50 @@ button:disabled {
 .form-error {
   color: #b91c1c;
   font-weight: 700;
+}
+
+.form-success {
+  color: #166534;
+  font-weight: 700;
+}
+
+.post-form-section {
+  margin: 1.5rem 0 2rem;
+}
+
+.post-form {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.5fr) minmax(240px, 1.5fr);
+  gap: 0.65rem 1rem;
+  max-width: 760px;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: #ffffff;
+}
+
+.post-form > p,
+.post-form > button {
+  grid-column: 2;
+}
+
+.post-form p[role="alert"] {
+  color: #b91c1c;
+}
+
+.mine-filter-form {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.mine-filter-form label {
+  align-self: center;
+}
+
+.load-more {
+  margin-top: 1rem;
 }
 
 .moderation-actions {
@@ -207,5 +256,14 @@ td {
   .nav-session {
     width: 100%;
     margin-left: 0;
+  }
+
+  .post-form {
+    grid-template-columns: 1fr;
+  }
+
+  .post-form > p,
+  .post-form > button {
+    grid-column: 1;
   }
 }
